@@ -1,0 +1,296 @@
+@import url('https://googleapis.com');
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box !important; 
+}
+/* 建立全域基礎響應式字級：根字體大小在 14px 到 16px 之間隨螢幕大小流暢微調 */
+html {
+    font-size: clamp(14px, 0.85rem + 0.4vw, 16px) !important;
+}
+
+/* 關鍵 2：全域強行鎖定！命令瀏覽器只要發現有內容超出手機右側螢幕，一律自動剪裁（隱藏） */
+/* 這能瞬間斬斷所有因為隱藏元件或動畫導致的右側留白與左右晃動問題 */
+html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important; /* 核心防線：強行禁止橫向水平捲動 */
+}
+
+.center-img {
+    display: block;
+    margin: 40px auto 20px auto !important; 
+    transform: scale(1.2) !important; 
+    clip-path: inset(10% 15% 23% 15% round 12px); 
+}
+header {
+    background-color: rgba(102, 196, 117, 0.452); 
+    height: 80px;
+    width: 100% !important;  
+    position: fixed;   
+    top: 0;
+    left: 0 !important;           
+    right: 0 !important;
+    z-index: 100; 
+    
+    text-align: left !important; /* 電腦版預設靠左排列 */
+    line-height: 80px; 
+}
+
+header h1 {
+    font-family: 'Permanent Marker', cursive !important;
+    font-size: clamp(1.8rem, 5vw, 2.8rem) !important;       
+    
+    /* 點綴：電腦版保留優雅的左側舒適留白間距 */
+    padding-left: clamp(20px, 5vw, 80px) !important;    
+    display: inline-block !important; 
+    line-height: 80px !important;
+
+    /* 漸層藝術字核心魔法 */
+    background: linear-gradient(135deg, #ffed4b 0%, #66c475 100%) !important;
+    -webkit-background-clip: text !important; 
+    -webkit-text-fill-color: transparent !important; 
+
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4) !important;
+    font-style: italic !important; 
+}
+
+main {
+    background-color: #1a1f1a; 
+    color: #232d29;            
+    font-size: 1rem !important; /* 修改：基於 html 根節點自動彈性縮放 */
+    width: 100%;
+    
+    display: flex !important;
+    flex-direction: column !important; 
+    align-items: center !important;    
+    justify-content: flex-start !important; 
+    
+    padding-top: 40px !important;     
+    /* 修正：底部必須留出 80px 空間，避免內容被固定在底部的 footer 遮擋 */
+    padding-bottom: 80px !important;   
+    min-height: calc(100vh - 75px); 
+    box-sizing: border-box;
+    text-align: left !important;    
+}
+main input {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-bottom: 15px; 
+    
+    width: 320px !important;        
+    max-width: 90% !important;     
+    padding: 12px;
+    background-color: #ffffff; 
+    border: 1px solid #1a1f1a;     
+    border-radius: 5px;
+    box-sizing: border-box;
+    color: #232d29;
+    font-size: 0.95rem !important; /* 修改：輸入框文字大小自適應 */
+}
+
+main button {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-top: 15px !important;   
+    margin-bottom: 0 !important;
+    
+    width: 320px !important;        
+    max-width: 90% !important;     
+    padding: 12px;
+    
+    background-color: #ffed4b !important; 
+    color: #1a1f1a !important;            
+    
+    border: none;
+    border-radius: 5px;
+    cursor: pointer !important;    /* 確保滑鼠移上去時一樣會出現小手圖標 */
+    font-size: 1rem !important;    /* 修改：按鈕文字大小自適應 */           
+    font-weight: bold;
+    box-sizing: border-box;        
+}
+
+.disclaimer {
+    width: 320px !important;              /* 寬度與上方的輸入框、按鈕完全對齊 */
+    max-width: 90% !important;           /* 確保在小手機上不超出螢幕 */
+    margin: 30px auto 0 auto !important; /* 與上方按鈕拉開 30px 的舒適微距 */
+    text-align: left !important;         /* 完美還原圖片中的靠左對齊 */
+    box-sizing: border-box !important;
+}
+@media screen and (min-width: 0px) {
+    /* 由於不想動結構，我們必須在 main 內部加上一個小技巧，
+       如果你未來的文字是用小標籤（例如 <span> 或文字本身），
+       可以直接讓 main 的 color 作用範圍做出區隔。 
+       
+       不過，最保險、最不需要動結構的純 CSS 寫法，是將 input 本身利用 margin 的推擠，
+       但在不安裝新標籤的情況下，文字會直接貼在最左邊。
+       為了讓「文字」與「輸入框」在正中央一起對齊，以下是純 CSS 唯一解： */
+       
+    main {
+        /* 將對齊點換個方式，讓內部所有東西向左看齊 */
+        align-items: center !important; 
+    }
+}
+/* 標題：博彩要有節制 */
+.disclaimer h3 {
+    color: #4b8df8 !important;           /* 完美還原圖片中的亮深藍色 */
+    font-size: 0.95rem !important;       /* 修改：警告標題大小自適應 */   
+    font-weight: bold !important;
+    margin-bottom: 8px !important;       /* 與下方內文拉開距離 */
+}
+
+/* 內文細則 */
+.disclaimer p {
+    color: #4b8df8 !important;           /* 全域統一馬會藍色 */
+    font-size: 0.85rem !important;       /* 修改：免責條款細則自適應，確保手機極易閱讀 */  
+    line-height: 1.5 !important;         /* 1.5倍行高，確保多行文字不擠壓 */
+    margin-bottom: 4px !important;       /* 段落間的微小留白 */
+    font-weight: 500 !important;
+}
+main h2 {
+    margin-bottom: 10px; 
+    color: #fdfcfc;            
+    /* 修正：註冊帳號大標題流體化，電腦版最大 40px，小手機自動縮小 */
+    font-size: clamp(1.5rem, 4vw, 2.5rem) !important;       
+}
+
+/* 核心改造：完美重現圖片中的手機版底部功能導航列 */
+footer {
+    position: fixed;            /* 固定在螢幕最底部，不隨網頁滾動 */
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 75px;               /* 調整高度以容納圖標與文字 */
+    background-color: #ffffff;  /* 白色背景 */
+    border-top: 1px solid #e0e0e0; /* 頂部的淺灰色細分界線 */
+    display: flex !important;   
+    justify-content: space-around; /* 五個按鈕平均分配橫向空間 */
+    align-items: center;
+    z-index: 999;               /* 確保永遠在最上層 */
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05); /* 微弱的上方陰影提升質感 */
+    padding-bottom: env(safe-area-inset-bottom); /* 適應 iPhone 等全面屏底部的安全區域 */
+    box-sizing: border-box;
+}
+
+/* 底部導航列中的每一個獨立按鈕按鈕（需要包裹圖標與文字） */
+footer div, footer a {
+    display: flex;
+    flex-direction: column;     /* 讓圖標在上、文字在下排列 */
+    align-items: center;
+    justify-content: center;
+    color: #333333;             /* 圖片中的深灰色字體 */
+    text-decoration: none;
+    font-size: 0.78rem !important; /* 修改：嚴格限制小字大小，防止手機版擠壓換行錯位 */
+    font-weight: bold;
+    width: 20%;                 /* 五個按鈕各佔 20% */
+    cursor: pointer;
+}
+
+/* 核心修正：強制固定底部導航列圖片與圖標的大小 */
+footer img, footer i {
+    /* 透過 clamp 將圖標極限控制在 24px 到 28px 之間，在電腦螢幕上絕不暴肥變形 */
+    font-size: clamp(24px, 2vw, 28px) !important;
+    width: clamp(24px, 2vw, 28px) !important;       
+    height: clamp(24px, 2vw, 28px) !important;      
+    min-width: 24px !important;   /* 鎖定最小寬高，防止極窄手機擠壓 */
+    min-height: 24px !important;  
+    margin-bottom: 4px !important; /* 圖標與下方文字的間距 */
+    object-fit: contain !important; /* 確保圖標依比例縮放、不扁塌拉伸 */
+    display: block !important;
+}
+
+/* 訂閱電子報區塊統一色彩 */
+.newsletter {
+    background-color: #1a1f1a; 
+    color: #ffed4b;            
+    padding: 60px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.newsletter input, .newsletter button {
+    background-color: transparent;
+    color: #020202;            
+    border: 2px solid #232d29; 
+    padding: 10px; 
+    border-radius: 5px;
+}
+.newsletter input {
+    width: 200px;
+    margin-right: 15px;
+    background-color: rgba(249, 250, 249, 0.5); 
+}
+.newsletter button {
+    width: 80px;
+    cursor: pointer;
+    background-color: #ffed4b; 
+    color: #ffffff;            
+}
+input::placeholder {
+    color: #556660;            
+}
+input:focus {
+    outline: none; 
+    border-color: #232d29; 
+}
+.menu {
+    display:none;
+}
+.content-text {
+    width: 100%;
+    max-width: 800px; 
+    padding-left: 20px; 
+    padding-right: 20px;
+    box-sizing: border-box; 
+}
+
+/* 響應式設計語法 */
+@media screen and (max-width: 768px) {
+    /* 兼顧手機版關鍵 1：命令外框容器將內部的 inline-block 元件（h1）轉為水平居中 */
+    header { 
+        text-align: center !important; 
+    }
+
+    header ul { 
+        display: none; 
+    }
+    
+    header h1 {
+        position: relative;
+        display: inline-block !important;
+        font-size: clamp(1.5rem, 6vw, 2.2rem) !important;
+        
+        /* 兼顧手機版關鍵 2：將電腦版設定的左留白強制歸零！否則置中時會往右偏歪 */
+        padding-left: 0 !important; 
+        
+        /* 兼顧手機版關鍵 3：在手機端也必須強制補回漸層與透明填充，防止變回死板暗色 */
+        background: linear-gradient(135deg, #ffed4b 0%, #66c475 100%) !important;
+        -webkit-background-clip: text !important; 
+        -webkit-text-fill-color: transparent !important; 
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    /* 以下保持您原本設定好的其餘手機版版面樣式 */
+    .news h2 { font-size: 2.2rem !important; }
+    .menu {
+        display: block;
+        background-color: transparent;
+        color: #ffed4b;        
+        font-size: 32px;
+        position: absolute;
+        top: 15px;
+        left: 20px;
+        border: none;
+        cursor: pointer;
+    }
+    .shop { flex-direction: column; }
+    .shop img { width: 100%; }
+    .info { width: 100%; padding: 40px 0; }
+    .info h2 { font-size: 1.8rem !important; }
+    .product { flex-direction: column; padding: 60px 0; }
+    .product div { margin-bottom: 30px; }
+    main img { max-width: 100%; height: auto; }
+}

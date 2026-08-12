@@ -1,0 +1,530 @@
+/* ==========================================================================
+   全域初始化與防溢出安全機制
+   ========================================================================== */
+@import url('https://googleapis.com');
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box !important; 
+}
+html {
+    font-size: clamp(14px, 0.85rem + 0.4vw, 16px) !important;
+}
+
+html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important; 
+}
+
+.center-img {
+    display: block;
+    margin: 40px auto 20px auto !important; 
+    transform: scale(1.2) !important; 
+    clip-path: inset(10% 10% 10% 10% round 12px); 
+}
+
+.image-row {
+    display: flex !important;
+    justify-content: center !important; 
+    gap: 15px !important;              
+    width: 340px !important;           
+    max-width: 90% !important;         
+    margin: 20px auto !important;      
+    box-sizing: border-box !important;
+}
+
+.image-row img {
+    width: calc(50% - 7.5px) !important; 
+    height: 120px !important;          
+    object-fit: cover !important;      
+    border-radius: 8px !important;     
+}
+
+header {
+    background-color: rgba(102, 196, 117, 0.452); 
+    height: 80px;
+    width: 100% !important;  
+    position: fixed;   
+    top: 0;
+    left: 0 !important;           
+    right: 0 !important;
+    z-index: 100; 
+    
+    text-align: left !important; /* 電腦版預設靠左排列 */
+    line-height: 80px; 
+}
+
+header h1 {
+    font-family: 'Permanent Marker', cursive !important;
+    font-size: clamp(1.8rem, 5vw, 2.8rem) !important;       
+    
+    /* 點綴：電腦版保留優雅的左側舒適留白間距 */
+    padding-left: clamp(20px, 5vw, 80px) !important;    
+    display: inline-block !important; 
+    line-height: 80px !important;
+
+    /* 漸層藝術字核心魔法 */
+    background: linear-gradient(135deg, #ffed4b 0%, #66c475 100%) !important;
+    -webkit-background-clip: text !important; 
+    -webkit-text-fill-color: transparent !important; 
+
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4) !important;
+    font-style: italic !important; 
+}
+
+main {
+    background-color: #1a1f1a; 
+    color: #232d29;            
+    font-size: 1rem !important; 
+    width: 100%;
+    display: flex !important;
+    flex-direction: column !important; 
+    align-items: center !important;    
+    justify-content: flex-start !important; 
+    padding-top: 40px !important;     
+    padding-bottom: 80px !important;   
+    min-height: calc(100vh - 75px); 
+    box-sizing: border-box;
+    text-align: left !important;    
+}
+
+main input {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-bottom: 15px; 
+    width: 340px !important;        
+    max-width: 90% !important;     
+    padding: 12px;
+    background-color: #ffffff; 
+    border: 1px solid #1a1f1a;     
+    border-radius: 5px;
+    box-sizing: border-box;
+    color: #232d29;
+    font-size: 0.95rem !important; 
+}
+
+main button {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-top: 15px !important;   
+    margin-bottom: 0 !important;
+    width: 340px !important;        
+    max-width: 90% !important;     
+    padding: 12px;
+    background-color: #ffed4b !important; 
+    color: #1a1f1a !important;            
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem !important;                  
+    font-weight: bold;
+    box-sizing: border-box;        
+}
+.disclaimer {
+    width: 340px !important;              
+    max-width: 90% !important;           
+    margin: 30px auto 0 auto !important; 
+    text-align: left !important;         
+    box-sizing: border-box !important;
+}
+
+@media screen and (min-width: 0px) {
+    main { align-items: center !important; }
+}
+
+.disclaimer h3 {
+    color: #4b8df8 !important;           
+    font-size: 0.95rem !important;                 
+    font-weight: bold !important;
+    margin-bottom: 8px !important;       
+}
+
+.disclaimer p {
+    color: #4b8df8 !important;           
+    font-size: 0.85rem !important;                 
+    line-height: 1.5 !important;         
+    margin-bottom: 4px !important;       
+    font-weight: 500 !important;
+}
+
+main h2 {
+    margin-bottom: 10px; 
+    color: #fdfcfc;            
+    font-size: clamp(1.5rem, 4vw, 2.5rem) !important;        
+}
+
+footer {
+    position: fixed;            
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 75px;               
+    background-color: #ffffff;  
+    border-top: 1px solid #e0e0e0; 
+    display: flex !important;   
+    justify-content: space-around; 
+    align-items: center;
+    z-index: 999;               
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05); 
+    padding-bottom: env(safe-area-inset-bottom); 
+    box-sizing: border-box;
+}
+
+footer div, footer a {
+    display: flex;
+    flex-direction: column;     
+    align-items: center;
+    justify-content: center;
+    color: #333333;             
+    text-decoration: none;
+    font-size: 0.78rem !important; 
+    font-weight: bold;
+    width: 20%;                 
+    cursor: pointer;
+}
+
+footer img, footer i, .nav-icon {
+    font-size: clamp(24px, 2vw, 28px) !important;
+    width: clamp(24px, 2vw, 28px) !important;       
+    height: clamp(24px, 2vw, 28px) !important;      
+    min-width: 24px !important;   
+    min-height: 24px !important;  
+    margin-bottom: 4px !important; 
+    object-fit: contain !important; 
+    display: block !important;
+    line-height: 1 !important;
+    text-align: center !important;
+}
+
+.nav-text {
+    font-size: 0.75rem !important; 
+    color: #444444 !important;
+    display: block !important;
+    text-align: center !important;
+}
+
+.newsletter {
+    background-color: #1a1f1a; 
+    color: #ffed4b;            
+    padding: 60px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.newsletter input, .newsletter button {
+    background-color: transparent;
+    color: #020202;            
+    border: 2px solid #232d29; 
+    padding: 10px; 
+    border-radius: 5px;
+}
+
+.newsletter input {
+    width: 200px;
+    margin-right: 15px;
+    background-color: rgba(249, 250, 249, 0.5); 
+}
+
+.newsletter button {
+    width: 80px;
+    cursor: pointer;
+    background-color: #ffed4b; 
+    color: #ffffff;            
+}
+
+input::placeholder { color: #556660; }
+input:focus { outline: none; border-color: #232d29; }
+.menu { display: none; }
+
+.content-text {
+    width: 100%;
+    max-width: 800px; 
+    padding-left: 20px; 
+    padding-right: 20px;
+    box-sizing: border-box; 
+}
+
+@media screen and (max-width: 768px) {
+    /* 兼顧手機版關鍵 1：命令外框容器將內部的 inline-block 元件（h1）轉為水平居中 */
+    header { 
+        text-align: center !important; 
+    }
+
+    header ul { 
+        display: none; 
+    }
+    
+    header h1 {
+        position: relative;
+        display: inline-block !important;
+        font-size: clamp(1.5rem, 6vw, 2.2rem) !important;
+        
+        /* 兼顧手機版關鍵 2：將電腦版設定的左留白強制歸零！否則置中時會往右偏歪 */
+        padding-left: 0 !important; 
+        
+        /* 兼顧手機版關鍵 3：在手機端也必須強制補回漸層與透明填充，防止變回死板暗色 */
+        background: linear-gradient(135deg, #ffed4b 0%, #66c475 100%) !important;
+        -webkit-background-clip: text !important; 
+        -webkit-text-fill-color: transparent !important; 
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    /* 以下保持您原本設定好的其餘手機版版面樣式 */
+    .news h2 { font-size: 2.2rem !important; }
+    .menu {
+        display: block;
+        background-color: transparent;
+        color: #ffed4b;        
+        font-size: 32px;
+        position: absolute;
+        top: 15px;
+        left: 20px;
+        border: none;
+        cursor: pointer;
+    }
+    .shop { flex-direction: column; }
+    .shop img { width: 100%; }
+    .info { width: 100%; padding: 40px 0; }
+    .info h2 { font-size: 1.8rem !important; }
+    .product { flex-direction: column; padding: 60px 0; }
+    .product div { margin-bottom: 30px; }
+    main img { max-width: 100%; height: auto; }
+}
+.betting-card {
+    width: 340px !important;              
+    max-width: 90% !important;            
+    background-color: #232a23 !important; 
+    border: 1px solid #334433 !important; 
+    border-radius: 12px !important;       
+    padding: 16px !important;
+    margin: 20px auto !important;         
+    box-sizing: border-box !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important; 
+}
+
+.bet-header {
+    display: flex !important;
+    justify-content: space-between !important; 
+    align-items: center !important;
+    margin-bottom: 10px !important;
+}
+
+.sport-tag {
+    background-color: #66c475 !important; 
+    color: #1a1f1a !important;            
+    font-size: 0.75rem !important; 
+    font-weight: bold !important;
+    padding: 2px 8px !important;
+    border-radius: 4px !important;
+}
+
+.match-time { color: #889a88 !important; font-size: 0.8rem !important; }
+
+.match-title {
+    color: #ffffff !important;            
+    font-size: clamp(1.1rem, 3vw, 1.3rem) !important; 
+    font-weight: bold !important;
+    margin-bottom: 16px !important;
+    text-align: center !important;         
+}
+
+.odds-row {
+    display: flex !important;
+    justify-content: space-between !important; 
+    gap: 8px !important;                  
+    width: 100% !important;
+}
+
+.odds-btn {
+    display: flex !important;
+    flex-direction: column !important;     
+    align-items: center !important;
+    justify-content: center !important;
+    width: calc(33.33% - 5.3px) !important; 
+    height: 54px !important;               
+    background-color: #2e3b2e !important;  
+    border: 1px solid #445544 !important;  
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    transition: all 0.2s ease !important;  
+}
+
+.odds-label { color: #a0b0a0 !important; 
+font-size: 0.75rem !important; 
+margin-bottom: 2px !important; 
+}
+.odds-num { color: #ffed4b !important; 
+font-size: clamp(0.9rem, 2vw, 1.05rem) !important; 
+font-weight: bold !important; 
+}
+
+.odds-btn:hover { background-color: #66c475 !important; 
+border-color: #66c475 !important; 
+}
+.odds-btn:hover .odds-label, .odds-btn:hover .odds-num { color: #1a1f1a !important; 
+}
+
+.bet-slip {
+    position: fixed !important;
+    bottom: -300px;             
+    left: 0 !important;
+    width: 100% !important;
+    background-color: #232a23 !important; 
+    border-top: 3px solid #ffed4b !important; 
+    border-radius: 16px 16px 0 0 !important; 
+    padding: 16px !important;
+    padding-bottom: calc(75px + env(safe-area-inset-bottom)) !important; 
+    box-sizing: border-box !important;
+    z-index: 998 !important;    
+    box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.5) !important;
+    transition: bottom 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important; 
+}
+
+.bet-slip.active { bottom: 0 !important; }
+.bet-slip-header { display: flex !important;
+justify-content: space-between !important; 
+align-items: center !important; 
+margin-bottom: 15px !important; 
+color: #ffed4b !important;
+}
+.bet-slip-header h4 { font-size: 1.05rem !important; 
+font-weight: bold !important; 
+}
+.close-slip-btn { background: none !important; 
+border: none !important; 
+color: #889a88 !important; 
+font-size: 1.2rem !important; 
+cursor: pointer !important; 
+}
+.bet-info { background-color: #1a1f1a !important; 
+padding: 12px !important; 
+border-radius: 6px !important; 
+margin-bottom: 15px !important; 
+text-align: left !important; 
+}
+.bet-match { color: #889a88 !important; 
+font-size: 0.8rem !important; 
+margin-bottom: 4px !important; 
+}
+.bet-selection { color: #ffffff !important; 
+font-size: 1rem !important; 
+font-weight: bold !important; 
+}
+.bet-input-row { display: flex !important; 
+gap: 10px !important; 
+width: 100% !important; 
+}
+#betAmount { flex: 1 !important; 
+background-color: #ffffff !important; 
+border: 1px solid #1a1f1a !important; 
+padding: 10px !important; 
+border-radius: 6px !important; 
+font-size: 0.95rem !important; 
+color: #1a1f1a !important; 
+margin: 0 !important; 
+}
+.submit-bet-btn { background-color: #ffed4b !important; 
+color: #1a1f1a !important; 
+border: none !important; 
+padding: 10px 20px !important; 
+border-radius: 6px !important; 
+font-size: 0.95rem !important; 
+font-weight: bold !important; 
+cursor: pointer !important; 
+}
+/* ==========================================================================
+   全新美化：自訂投注成功彈窗樣式
+   ========================================================================== */
+
+/* 1. 遮罩背景：半透明黑色，鎖定螢幕 */
+.custom-modal {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: rgba(0, 0, 0, 0.75) !important; /* 灰暗背襯，突出彈窗 */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 10000 !important; /* 確保層級高於一切元件 */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease !important; /* 絲滑淡入動畫 */
+}
+
+/* 當啟用 active 時，彈窗顯現 */
+.custom-modal.active {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+/* 2. 彈窗主體卡片 */
+.modal-content {
+    background-color: #232a23 !important; /* 搭配你現有的深綠黑底色 */
+    border: 1px solid #334433 !important;
+    width: 300px !important;
+    padding: 25px !important;
+    border-radius: 16px !important;
+    text-align: center !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+    transform: scale(0.8);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important; /* 彈跳放大特效 */
+}
+
+.custom-modal.active .modal-content {
+    transform: scale(1) !important;
+}
+
+/* 3. 圓形打勾圖標 */
+.modal-icon {
+    width: 55px !important;
+    height: 55px !important;
+    background-color: #66c475 !important; /* 馬會經典亮綠色 */
+    color: #1a1f1a !important;
+    font-size: 26px !important;
+    font-weight: bold !important;
+    line-height: 55px !important;
+    border-radius: 50% !important;
+    margin: 0 auto 15px auto !important;
+    text-align: center !important;
+}
+
+/* 4. 彈窗標題與內文 */
+.modal-content h3 {
+    color: #ffffff !important;
+    font-size: 1.25rem !important;
+    margin-bottom: 8px !important;
+    font-weight: bold !important;
+}
+
+#modalMessage {
+    color: #a0b0a0 !important; /* 柔和的淺灰綠字體 */
+    font-size: 0.95rem !important;
+    margin-bottom: 20px !important;
+    line-height: 1.4 !important;
+}
+
+/* 5. 彈窗確定按鈕 */
+.modal-btn {
+    width: 100% !important;
+    padding: 10px !important;
+    background-color: #ffed4b !important; /* 經典耀眼黃底 */
+    color: #1a1f1a !important;            /* 黑字 */
+    border: none !important;
+    border-radius: 6px !important;
+    font-size: 1rem !important;
+    font-weight: bold !important;
+    cursor: pointer !important;
+    transition: background 0.2s !important;
+}
+
+.modal-btn:hover {
+    background-color: #e5d43b !important;
+}
